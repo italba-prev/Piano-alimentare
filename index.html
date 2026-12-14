@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano alimentare</title>
+<meta name="claude:search" content="App web per seguire un piano alimentare settimanale: vista di oggi con i pasti da fare, calendario della settimana con giorni di allenamento e riposo, dettaglio di ogni pasto con ricetta e alternative, lista della spesa da spuntare con promemoria per ricomprare. Stile app mobile con card arrotondate e accento arancione.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17140f);--ink:light-dark(#2a2a2a,#f3eee8);--mut:light-dark(#6b6b6b,#b4aca2);--card:light-dark(#f7f7f5,#231f19);--line:light-dark(#ececec,#332d25);--acc:#E8771E;--acc2:light-dark(#b45a10,#f2a35e);--soft:light-dark(#fff3e8,#3a2614);--ok:#5f9e47;--okS:light-dark(#eaf5e3,#1f3018);--vio:light-dark(#5a48b8,#b3a6ff);--vioS:light-dark(#f1eefc,#272240);--dark:#2e2a26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.hi{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+nav.tab{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tab div{display:flex;width:100%;max-width:560px;justify-content:space-around}
+nav.tab button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--mut);min-height:64px;min-width:80px;justify-content:center;position:relative}
+nav.tab button.on{color:var(--acc)}
+nav.tab .badge{position:absolute;top:8px;right:20px;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+</style>
+<header class="top">
+  <div class="hi"><div class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="#E8771E" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg></div><span>Ciao Gianmarco!</span></div>
+  <button class="ib" id="setBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<style>
+.hero{background:var(--dark);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden;min-height:170px}
+.hero svg.plate{position:absolute;right:-50px;top:-30px;width:210px;height:210px}
+.hero h1{font-size:30px;max-width:62%;margin-top:12px}
+.hero p{margin:8px 0 0;opacity:.85;font-size:14px;max-width:60%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.stat{border-radius:16px;padding:10px 12px;border:0;text-align:left}
+.stat small{display:block;font-size:12px;font-weight:800;opacity:.8}
+.stat b{font-size:20px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec h2{font-size:20px}
+.meal{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border-radius:18px;background:var(--card);border:2px solid transparent;text-align:left;margin-bottom:10px}
+.meal.now{background:var(--soft);border-color:var(--acc)}
+.meal.done{opacity:.55}
+.thumb{width:58px;height:58px;border-radius:14px;flex:none;display:grid;place-items:center}
+.meal .k{font-size:12px;font-weight:800;color:var(--mut)}
+.meal.now .k{color:var(--acc2)}
+.meal .t{font-weight:800;font-size:15px;line-height:1.3}
+.tip{background:light-dark(#fff6e0,#33290f);color:light-dark(#6b5200,#f0d78a);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;margin-top:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.day{border:0;border-radius:14px;min-height:68px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day small{font-size:11px;font-weight:800}.day b{font-size:18px}
+.day i{width:7px;height:7px;border-radius:50%}
+.day.on{background:var(--acc);color:#fff}.day.on i{background:#fff!important}
+.day.today:not(.on){outline:2px solid var(--acc)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--mut);margin-bottom:12px}
+.leg span{display:flex;align-items:center;gap:5px}.leg i{width:9px;height:9px;border-radius:50%}
+.dhead{border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.dhead h3{font-size:22px;margin-top:2px}
+</style>
+<main class="wrap">
+  <section id="v-oggi"></section>
+  <section id="v-settimana" hidden></section>
+  <section id="v-pasto" hidden></section>
+  <section id="v-spesa" hidden></section>
+  <section id="v-imp" hidden></section>
+</main>
+
+<style>
+.back{display:flex;align-items:center;gap:6px;background:none;border:0;font-weight:800;color:var(--acc2);padding:0;min-height:44px}
+.dish{border-radius:22px;height:200px;position:relative;overflow:hidden;margin-bottom:16px}
+.dish svg{position:absolute;inset:0;width:100%;height:100%}
+.dish .pill{position:absolute;top:14px;left:14px;background:var(--acc);color:#fff}
+.ing{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--card);border-radius:14px;margin-bottom:8px;font-weight:700}
+.ing b{color:var(--acc2);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
+.chip.on{border:2px solid var(--acc);background:var(--soft);color:var(--acc2)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--mut)}
+ol.steps{list-style:none;padding:0;margin:12px 0 0;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:12px;margin-bottom:12px;line-height:1.5}
+ol.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.cta{width:100%;min-height:54px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:17px;font-weight:800;margin-top:20px}
+.cta.ghost{background:transparent;color:var(--acc2);border:2px solid var(--acc)}
+.alert{background:var(--dark);color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.alert b{display:block}
+.grp{font-size:13px;font-weight:800;color:var(--acc2);margin:18px 0 8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border-radius:14px;border:0;background:var(--soft);text-align:left;margin-bottom:6px}
+.item .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--acc);background:var(--bg);flex:none;display:grid;place-items:center}
+.item.ck{background:var(--card)}.item.ck .bx{background:var(--ok);border-color:var(--ok)}
+.item.ck .nm{text-decoration:line-through;color:var(--mut)}
+.item .nm{flex:1;font-weight:800}.item .q{font-size:13px;color:var(--mut);font-weight:700;text-align:right}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px;margin:12px 0}
+.seg button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-weight:800;color:var(--mut)}
+.seg button.on{background:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+
+<nav class="tab"><div>
+  <button data-v="oggi" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Oggi</button>
+  <button data-v="settimana"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Settimana</button>
+  <button data-v="spesa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Spesa<span class="badge" id="badge" hidden></span></button>
+</div></nav>
+
+<script>
+{
+/* ---------- DATI DAL PIANO ---------- */
+const V='Verdure di stagione', O='Olio EVO', FR='Frutti rossi';
+const veg=[V,300,'g','Frutta e verdura'], oil=[O,10,'ml','Dispensa'], fr=[FR,80,'g','Frutta e verdura'];
+const STD=['Lava e taglia le verdure: puoi cuocerle al vapore, in padella, al forno o in friggitrice ad aria, oppure mangiarle crude.','Insaporisci con aglio, cipolla, spezie ed erbe in quantità libera (limone, pepe, curcuma, basilico…).','Condisci con 1 cucchiaio di olio EVO, da dividere come preferisci tra verdure e proteina.'];
+// id: [nome, colore, ingredienti, ricetta, limite settimanale (opz.)]
+const OPT={
+ whey:{n:'Caffè + Whey isolate 30 g',c:'#F6E4C8',ing:[['Whey protein isolate',30,'g','Dispensa']],r:['Sciogli 30 g di whey in 200–300 ml di acqua.','Accompagna con un caffè non zuccherato (max 4 al giorno).','Durante la mattina bevi una bottiglia d’acqua da 500 ml.'],x:'Se serve: 10 mandorle pelate, oppure 2 gallette, oppure 1 pacchetto di cracker.'},
+ caffe:{n:'Solo caffè',c:'#E9D6C0',ing:[],r:['Caffè non zuccherato (max 4 al giorno).','Bevi una bottiglia d’acqua da 500 ml in mattinata.'],x:'Se serve: 10 mandorle pelate o 2 gallette.'},
+ tonno:{n:'Tonno, verdure e frutti rossi',dish:'Insalata tiepida di tonno, zucchine e pomodorini',c:'#BFD9E8',ing:[['Tonno al naturale in vetro',150,'g','Proteine'],veg,oil,fr],r:['Taglia 1 zucchina a rondelle e mezza cipolla rossa a fettine.','Cuocile in padella 6–7 minuti con un filo d’acqua, sale e peperoncino.','In una ciotola unisci rucola, 8 pomodorini e le verdure tiepide.','Aggiungi 150 g di tonno sgocciolato e spezzettato.','Condisci con 1 cucchiaio di olio EVO, limone e origano. Frutti rossi a fine pasto.']},
+ sgombro:{n:'Sgombro, insalata e frutto',dish:'Sgombro con finocchi, arance e olive',c:'#C9D8E0',ing:[['Sgombro in vetro',150,'g','Proteine'],veg,oil,['Frutto di stagione',1,'pz','Frutta e verdura']],r:['Affetta sottilmente 1 finocchio e mettilo in acqua e ghiaccio 5 minuti.','Scola e condisci con olio, limone, pepe.','Aggiungi lo sgombro sgocciolato a pezzi e qualche fogliolina di menta.','Chiudi il pasto con 1 frutto (100 g circa).']},
+ salmone:{n:'Salmone, verdure e frutti rossi',dish:'Salmone affumicato con zucchine grigliate',c:'#F6C9B8',ing:[['Salmone affumicato',100,'g','Proteine'],veg,oil,fr],r:['Griglia 2 zucchine a fette sottili sulla piastra calda.','Disponi le zucchine nel piatto con il salmone affumicato.','Completa con olio, limone, pepe rosa ed erba cipollina.','Frutti rossi a fine pasto.']},
+ uova:{n:'2 uova, verdure e frutto',dish:'Frittata al forno con spinaci',c:'#F8E3A3',lim:4,ing:[['Uova',2,'pz','Frigo'],veg,oil,['Frutto di stagione',1,'pz','Frutta e verdura']],r:['Salta 200 g di spinaci in padella con aglio finché appassiscono.','Sbatti 2 uova con sale, pepe e un pizzico di curcuma.','Unisci gli spinaci e cuoci in padella coperta 6–8 minuti (o al forno a 180° per 15).','Olio EVO a crudo e 1 frutto a fine pasto.']},
+ fiocchi:{n:'Fiocchi di latte e verdure',dish:'Bowl di fiocchi di latte, cetrioli e menta',c:'#EDEDE4',lim:3,ing:[['Fiocchi di latte',200,'g','Frigo'],veg,oil,fr],r:['Taglia a cubetti cetriolo, pomodori e peperone.','Versa i fiocchi di latte in una bowl e aggiungi le verdure.','Condisci con olio, menta, pepe nero e limone.','Frutti rossi a fine pasto.']},
+ bresaola:{n:'Bresaola, rucola e frutti rossi',dish:'Carpaccio di bresaola, rucola e limone',c:'#E8B4B4',lim:2,ing:[['Bresaola',100,'g','Proteine'],['Rucola',80,'g','Frutta e verdura'],oil,fr],r:['Disponi la bresaola a raggiera sul piatto.','Al centro metti la rucola e qualche pomodorino.','Condisci con olio, succo di limone e pepe.','Frutti rossi a fine pasto.']},
+ tofu:{n:'Tofu saltato con verdure',dish:'Tofu croccante con verdure al curry',c:'#EFE0C2',ing:[['Tofu',100,'g','Proteine'],veg,oil,fr],r:['Taglia il tofu a cubetti e asciugalo bene.','Cuocilo in friggitrice ad aria 12 minuti a 200°.','Salta le verdure in padella con curry e zenzero.','Unisci tofu e verdure, olio a crudo. Frutti rossi a fine pasto.']},
+ // spuntini
+ yog:{n:'Yogurt greco + frutti rossi',c:'#F3D6DF',ing:[['Yogurt greco bianco 170 g',1,'pz','Frigo'],fr],r:['Yogurt greco bianco, nocciola, caffè o vaniglia (non alla frutta).','Aggiungi i frutti rossi.','Da consumare circa 60 minuti prima dell’allenamento.']},
+ kef:{n:'Kefir + frutto',c:'#E4E9F3',ing:[['Kefir',100,'ml','Frigo'],['Frutto di stagione',1,'pz','Frutta e verdura']],r:['100 ml di kefir o yogurt da bere.','1 frutto a scelta (circa 100 g).']},
+ gal:{n:'2 gallette + burro di arachidi',c:'#E9C9A0',ing:[['Gallette di riso o mais',2,'pz','Dispensa'],['Burro di arachidi',15,'g','Dispensa']],r:['Spalma 2–3 cucchiaini di burro di arachidi (o marmellata/miele) su 2 gallette.']},
+ panino:{n:'Panino con bresaola',c:'#E2C29B',lim:2,ing:[['Rosetta piccola',1,'pz','Dispensa'],['Bresaola',100,'g','Proteine']],r:['Farcisci una rosetta piccola con 100 g di bresaola (o 50 g + 2 fette di emmenthal).','Max 2 volte a settimana e solo se non mangiata a pranzo.']},
+ mand:{n:'20 mandorle pelate',c:'#EAD7BD',ing:[['Mandorle pelate',20,'g','Dispensa']],r:['20 mandorle pelate (oppure 20 anacardi o 6 noci).','Nel pomeriggio, al rientro a casa o come pre-cena.']},
+ grana:{n:'2 cubetti di grana',c:'#F4E6B5',ing:[['Grana Padano',25,'g','Frigo']],r:['2 cubetti di grana o parmigiano (20–30 g).']},
+ yogR:{n:'Yogurt greco',c:'#F3D6DF',ing:[['Yogurt greco bianco 170 g',1,'pz','Frigo']],r:['1 yogurt greco bianco, nocciola, caffè o vaniglia.']},
+ libero:{n:'Spuntino libero',c:'#DCD3F5',ing:[],r:['Spuntino a tua scelta, senza esagerare.']},
+ // cene allenamento
+ risoPollo:{n:'Riso + pollo + verdure',dish:'Riso basmati con straccetti di pollo al limone',c:'#F7D9B5',ing:[['Riso',100,'g','Dispensa'],['Petto di pollo',250,'g','Proteine'],veg,oil],r:['Cuoci 100 g di riso in acqua salata.','Taglia il pollo a straccetti e cuocilo in padella 6–7 minuti con limone e rosmarino.','Salta le verdure a parte con aglio.','Unisci tutto come piatto unico e condisci con 1 cucchiaio di olio EVO.']},
+ pastaCeci:{n:'Pasta e ceci + grana',dish:'Pasta e ceci al rosmarino',c:'#EFD6A6',ing:[['Pasta di semola',80,'g','Dispensa'],['Ceci precotti',150,'g','Dispensa'],['Grana grattugiato',15,'g','Frigo'],veg,oil],r:['Soffriggi aglio e rosmarino in un filo d’acqua, aggiungi i ceci e 2 mestoli d’acqua.','Frulla metà dei ceci per renderli cremosi.','Cuoci 80 g di pasta direttamente nella crema di ceci.','Completa con 3 cucchiai di grana e olio EVO a crudo. Verdure a contorno.']},
+ patPesce:{n:'Patate + pesce al forno',dish:'Orata al forno con patate e pomodorini',c:'#E5D9C2',ing:[['Patate',300,'g','Frutta e verdura'],['Pesce fresco (orata/branzino)',250,'g','Proteine'],veg,oil],r:['Taglia le patate a spicchi e infornale a 200° per 20 minuti.','Aggiungi il pesce con pomodorini, limone e prezzemolo.','Cuoci altri 15–20 minuti.','Olio EVO a crudo e verdure a contorno.']},
+ piadina:{n:'Piadina con gamberetti',dish:'Piadina gamberetti, rucola e pomodorini',c:'#F2CFAE',ing:[['Piadina',100,'g','Dispensa'],['Gamberetti',200,'g','Proteine'],['Rucola',50,'g','Frutta e verdura'],oil],r:['Salta i gamberetti in padella 3 minuti con aglio e peperoncino.','Scalda la piadina in padella.','Farcisci con rucola, pomodorini e gamberetti.','Condisci con 1 cucchiaio di olio EVO.']},
+ cousTac:{n:'Cous cous + tacchino',dish:'Cous cous con verdure e tacchino al curry',c:'#F3DE9E',ing:[['Cous cous',100,'g','Dispensa'],['Fesa di tacchino',250,'g','Proteine'],veg,oil],r:['Reidrata il cous cous con pari peso di acqua bollente salata, 5 minuti coperto.','Cuoci il tacchino a straccetti con curry.','Salta zucchine e peperoni a cubetti.','Mescola tutto e condisci con olio EVO.']},
+ // cene riposo
+ pollo:{n:'Pollo alla piastra + verdure',dish:'Pollo alla piastra con verdure grigliate',c:'#F1D3B3',ing:[['Petto di pollo',250,'g','Proteine'],veg,oil,['Cioccolato fondente 75%',20,'g','Dispensa']],r:['Batti il pollo e marinalo 10 minuti con limone e timo.','Cuocilo sulla piastra 4 minuti per lato.','Griglia melanzane e zucchine.','Olio EVO a crudo. Facoltativo: 2 quadretti di fondente prima di dormire.']},
+ salmoneF:{n:'Filetto di salmone + verdure',dish:'Salmone in crosta di erbe con broccoli',c:'#F6C3AE',ing:[['Filetto di salmone',250,'g','Proteine'],veg,oil,['Cioccolato fondente 75%',20,'g','Dispensa']],r:['Ricopri il salmone con prezzemolo, scorza di limone e pepe.','Inforna a 190° per 15 minuti.','Cuoci i broccoli al vapore 8 minuti.','Olio EVO a crudo. Facoltativo: 2 quadretti di fondente.']},
+ frittata:{n:'Frittata (3 albumi, 2 tuorli) + verdure',dish:'Frittata di zucchine e menta',c:'#F8E3A3',lim:4,ing:[['Uova',2,'pz','Frigo'],['Albume',90,'g','Frigo'],veg,oil],r:['Grattugia 2 zucchine e strizzale.','Sbatti 3 albumi e 2 tuorli con menta, sale e pepe.','Unisci le zucchine e cuoci in padella coperta 8 minuti, gira e altri 3.','Verdure a contorno e olio EVO.']},
+ tacchino:{n:'Tacchino + verdure al forno',dish:'Fesa di tacchino al forno con verdure',c:'#EBD5B8',ing:[['Fesa di tacchino',250,'g','Proteine'],veg,oil,['Cioccolato fondente 75%',20,'g','Dispensa']],r:['Condisci il tacchino con salvia, aglio e pepe.','Inforna a 200° per 25 minuti con peperoni e cipolle a falde.','Olio EVO a crudo.','Facoltativo: 2 quadretti di fondente.']},
+ gamberi:{n:'Gamberetti e polpo + verdure',dish:'Insalata di mare tiepida',c:'#F4C6B6',ing:[['Gamberetti',250,'g','Proteine'],veg,oil],r:['Sbollenta i gamberetti 2 minuti.','Condisci con sedano, carote, prezzemolo e limone.','Olio EVO a crudo.']},
+ protSab:{n:'Proteina a scelta + verdure (no carboidrati)',dish:'Tagliata di pollo con rucola e pomodorini',c:'#E6CDB0',ing:[['Petto di pollo',250,'g','Proteine'],veg,oil],r:['Evita pasta, riso, pane e patate.','Griglia il pollo e affettalo.','Servi su rucola e pomodorini con olio EVO.']},
+ protSab2:{n:'Pesce + verdure (no carboidrati)',dish:'Pesce spada alla griglia con insalata',c:'#CFDDE6',ing:[['Pesce fresco (orata/branzino)',250,'g','Proteine'],veg,oil],r:['Evita pasta, riso, pane e patate.','Griglia il pesce 3 minuti per lato.','Servi con insalata, olio e limone.']},
+ dom:{n:'Giornata libera',c:'#DCD3F5',ing:[],r:['Scegli in anticipo cosa ti regalerai.','Mangia solo quando senti fame vera, lentamente.','Qualità prima della quantità.','Un pasto libero non annulla il lavoro della settimana.']}
+};
+const SLOT={
+ T:[['Mattina','',['whey']],['Pranzo','13:00',['tonno','sgombro','salmone','uova','fiocchi','bresaola','tofu']],['Spuntino','60′ prima dell’allenamento',['yog','kef','gal','panino']],['Cena','dopo l’allenamento',['risoPollo','pastaCeci','patPesce','piadina','cousTac']]],
+ R:[['Mattina','',['whey']],['Pranzo','13:00',['tonno','sgombro','salmone','uova','fiocchi','bresaola','tofu']],['Spuntino','pomeriggio / pre-cena',['mand','grana','yogR','kef']],['Cena','20:30',['pollo','salmoneF','frittata','tacchino','gamberi']]],
+ S:[['Mattina','',['caffe']],['Pranzo','13:00',['protSab','tonno','uova','salmone']],['Spuntino','pomeriggio',['libero']],['Cena','20:30',['protSab2','pollo','gamberi','frittata']]],
+ D:[['Tutto il giorno','',['dom']]]
+};
+const DN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const TYPE={T:['Allenamento la sera','var(--soft)','var(--acc2)','#E8771E'],R:['Riposo','var(--okS)','var(--ok)','#5f9e47'],S:['Sabato · no carboidrati','var(--vioS)','var(--vio)','#8c7ae6'],D:['Giornata libera','var(--vioS)','var(--vio)','#8c7ae6']};
+// durata media (giorni) prima di ricomprare
+const LIFE={'Proteine':3,'Frutta e verdura':4,'Frigo':7,'Dispensa':30};
+const LIFE_X={'Tonno al naturale in vetro':20,'Sgombro in vetro':20,'Uova':14,'Bresaola':5,'Salmone affumicato':5,'Whey protein isolate':30};
+
+/* ---------- STATO ---------- */
+let S={train:[1,3,5],pick:{},eaten:{},buy:{},water:{},coffee:{}};
+try{const s=JSON.parse(localStorage.getItem('pa-gm')||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('pa-gm',JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=new Date();today.setHours(0,0,0,0);
+const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7));
+const week=[...Array(7)].map((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
+const typeOf=d=>d.getDay()===0?'D':d.getDay()===6?'S':S.train.includes(d.getDay())?'T':'R';
+const slots=d=>SLOT[typeOf(d)];
+// scelta di default: ruota le alternative nella settimana
+const pickOf=(d,si)=>{const k=key(d)+'|'+si,list=slots(d)[si][2];if(S.pick[k]&&list.includes(S.pick[k]))return S.pick[k];const i=week.findIndex(w=>key(w)===key(d));return list[(Math.max(i,0)+si)%list.length]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usage=id=>week.reduce((n,d)=>n+slots(d).filter((_,si)=>pickOf(d,si)===id).length,0);
+let view='oggi',sel=Math.max(week.findIndex(w=>key(w)===key(today)),0),cur=null,shopTab='lista';
+
+/* ---------- ILLUSTRAZIONE PIATTO ---------- */
+const plate=(c,big)=>`<svg viewBox="0 0 200 200" aria-hidden="true" ${big?'preserveAspectRatio="xMidYMid slice"':''}><rect width="200" height="200" fill="${c}"/><circle cx="100" cy="104" r="${big?70:78}" fill="#f4f1ec"/><circle cx="100" cy="104" r="${big?55:62}" fill="#fff"/><circle cx="84" cy="92" r="20" fill="#c98f5a"/><circle cx="120" cy="94" r="17" fill="#7bb661"/><circle cx="106" cy="124" r="15" fill="#e05a47"/><circle cx="80" cy="124" r="7" fill="#4b5fa8"/></svg>`;
+
+/* ---------- OGGI ---------- */
+function rOggi(){
+  const d=today,t=typeOf(d),sl=slots(d),k=key(d);
+  const eaten=sl.filter((_,i)=>S.eaten[k+'|'+i]).length;
+  const nowI=sl.findIndex((_,i)=>!S.eaten[k+'|'+i]);
+  const w=S.water[k]||0,cf=S.coffee[k]||0;
+  const due=dueItems().length;
+  document.getElementById('v-oggi').innerHTML=`
+  <div class="hero"><svg class="plate" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#3a342e"/><circle cx="100" cy="100" r="68" fill="#f4f1ec"/><path d="M100 100 L100 40 A60 60 0 0 1 152 130 Z" fill="#E8771E"/><path d="M100 100 L152 130 A60 60 0 0 1 60 145 Z" fill="#7BB661"/><circle cx="78" cy="82" r="16" fill="#F2C14E"/></svg>
+    <span class="pill" style="background:${TYPE[t][3]};color:#fff">${DN[d.getDay()]} ${d.getDate()}</span>
+    <h1>${TYPE[t][0]}</h1>
+    <p>${t==='D'?'Goditi il pasto libero con consapevolezza.':t==='S'?'Proteine e verdure, niente pasta, riso, pane o patate.':'Pranzo 14–16 ore dopo la cena di ieri.'}</p></div>
+  <div class="stats">
+    <button class="stat" id="wat" style="background:light-dark(#e9f4fb,#152634)"><small>Acqua · tocca +1</small><b>${w} / 2</b> <span style="font-size:13px">bott.</span></button>
+    <button class="stat" id="cof" style="background:var(--soft)"><small>Caffè · tocca +1</small><b>${cf} / 4</b></button>
+    <div class="stat" style="background:var(--okS)"><small>Pasti</small><b>${eaten} / ${sl.length}</b></div>
+  </div>
+  ${due?`<button class="alert" id="goShop" style="width:100%;border:0;text-align:left;margin-top:12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A35E" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>${due} ${due>1?'prodotti da ricomprare':'prodotto da ricomprare'}</b><span style="font-size:13px;opacity:.85">${dueItems().slice(0,3).map(i=>esc(i.n)).join(', ')}${due>3?'…':''}</span></span></button>`:''}
+  <div class="sec"><h2>I pasti di oggi</h2></div>
+  ${sl.map((s,i)=>{const o=OPT[pickOf(d,i)],dn=S.eaten[k+'|'+i];return `<button class="meal ${dn?'done':i===nowI?'now':''}" data-m="${i}">
+    <div class="thumb" style="background:${o.c}">${dn?'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5f9e47"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2.5" fill="none"/></svg>':''}</div>
+    <div style="flex:1"><div class="k">${s[0].toUpperCase()}${s[1]?' · '+s[1]:''}${dn?' · fatto':i===nowI?' · adesso':''}</div><div class="t">${esc(o.n)}</div></div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('')}
+  <div class="tip">Fame fuori pasto? Bevi un bicchiere d’acqua e aspetta 15 minuti. Se persiste, scegli uno snack previsto dal piano.</div>`;
+  const b=document.getElementById('v-oggi');
+  b.querySelector('#wat').onclick=()=>{S.water[k]=(w+1)%3;save();rOggi()};
+  b.querySelector('#cof').onclick=()=>{S.coffee[k]=(cf+1)%5;save();rOggi()};
+  const gs=b.querySelector('#goShop');if(gs)gs.onclick=()=>go('spesa');
+  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>openMeal(d,+x.dataset.m,'oggi'));
+}
+
+/* ---------- SETTIMANA ---------- */
+function rSett(){
+  const d=week[sel],t=typeOf(d);
+  document.getElementById('v-settimana').innerHTML=`
+  <h1 style="font-size:28px">La tua settimana</h1>
+  <p style="margin:4px 0 10px;color:var(--mut)">${week[0].getDate()} – ${week[6].getDate()} ${week[6].toLocaleDateString('it-IT',{month:'long'})}</p>
+  <div class="days">${week.map((w,i)=>`<button class="day ${i===sel?'on':''} ${key(w)===key(today)?'today':''}" data-d="${i}" aria-label="${DN[w.getDay()]}"><small>${DN[w.getDay()].slice(0,3).toUpperCase()}</small><b>${w.getDate()}</b><i style="background:${TYPE[typeOf(w)][3]}"></i></button>`).join('')}</div>
+  <div class="leg"><span><i style="background:#E8771E"></i>Allenamento</span><span><i style="background:#5f9e47"></i>Riposo</span><span><i style="background:#8c7ae6"></i>Sabato / libero</span></div>
+  <div class="dhead" style="background:${TYPE[t][1]}"><span style="font-size:13px;font-weight:800;color:${TYPE[t][2]}">${TYPE[t][0].toUpperCase()}</span><h3>${DN[d.getDay()]} ${d.getDate()}</h3></div>
+  ${slots(d).map((s,i)=>{const o=OPT[pickOf(d,i)],dn=S.eaten[key(d)+'|'+i];return `<button class="meal ${dn?'done':''}" data-m="${i}"><div class="thumb" style="background:${o.c}"></div><div style="flex:1"><div class="k">${s[0].toUpperCase()}${s[1]?' · '+s[1]:''}</div><div class="t">${esc(o.n)}</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('')}`;
+  const b=document.getElementById('v-settimana');
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{sel=+x.dataset.d;rSett()});
+  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>openMeal(d,+x.dataset.m,'settimana'));
+}
+
+/* ---------- PASTO ---------- */
+function openMeal(d,si,from){cur={d,si,from};show('pasto');rPasto();window.scrollTo(0,0)}
+function rPasto(){
+  const {d,si,from}=cur,s=slots(d)[si],id=pickOf(d,si),o=OPT[id],k=key(d)+'|'+si,dn=S.eaten[k];
+  document.getElementById('v-pasto').innerHTML=`
+  <button class="back" id="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${from==='oggi'?'Oggi':'Settimana'}</button>
+  <div class="dish">${plate(o.c,1)}<span class="pill">${s[0]}${s[1]?' · '+s[1]:''}</span></div>
+  <h1 style="font-size:26px">${esc(o.n)}</h1>
+  <p style="margin:4px 0 14px;color:var(--mut)">${DN[d.getDay()]} ${d.getDate()} · ${TYPE[typeOf(d)][0]}</p>
+  ${o.ing.length?o.ing.map(g=>`<div class="ing"><span>${esc(g[0])}</span><b>${g[0]===V?'libere':g[0]===O?'1 cucchiaio':g[0]===FR?'50–100 g':g[1]+' '+g[2]}</b></div>`).join(''):''}
+  ${o.x?`<p class="note">${esc(o.x)}</p>`:''}
+  ${s[2].length>1?`<h2 style="font-size:18px;margin:20px 0 10px">Cambia alternativa</h2><div class="chips">${s[2].map(a=>{const op=OPT[a],u=usage(a),full=op.lim&&u>=op.lim&&a!==id;return `<button class="chip ${a===id?'on':''}" data-a="${a}" ${full?'disabled':''}>${esc(op.n.split(/[,+]/)[0].trim())}${op.lim?` (${u}/${op.lim})`:''}</button>`}).join('')}</div>`:''}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px"><h2 style="font-size:20px">Ricetta</h2><div class="meta"><span>${o.r.length>3?'20 min':'5 min'}</span><span>1 persona</span><span>Facile</span></div></div>
+  ${o.dish?`<p style="font-weight:800;color:var(--acc2);margin:8px 0 0">${esc(o.dish)}</p>`:''}
+  <ol class="steps">${o.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${o.ing.some(g=>g[0]===V)?`<div class="tip">${STD[1]}</div>`:''}
+  <button class="cta ${dn?'ghost':''}" id="eat">${dn?'Segna come non mangiato':'Segna come mangiato'}</button>`;
+  const b=document.getElementById('v-pasto');
+  b.querySelector('#bk').onclick=()=>go(from);
+  b.querySelector('#eat').onclick=()=>{S.eaten[k]=!dn;save();go(from)};
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{S.pick[k]=x.dataset.a;save();rPasto()});
+}
+
+/* ---------- SPESA ---------- */
+function needs(){
+  const m={};
+  week.forEach(d=>slots(d).forEach((_,si)=>OPT[pickOf(d,si)].ing.forEach(([n,q,u,c])=>{const e=m[n]||(m[n]={n,q:0,u,c,days:[]});e.q+=q;e.days.push(d)})));
+  return Object.values(m);
+}
+const fmt=e=>e.u==='g'&&e.q>=1000?(e.q/1000).toFixed(1).replace('.',',')+' kg':e.u==='pz'?e.q+(e.q>1?' pz':' pz'):e.q+' '+e.u;
+const lifeOf=n=>LIFE_X[n]||LIFE[(needs().find(e=>e.n===n)||{}).c]||7;
+function dueItems(){
+  return needs().filter(e=>{const b=S.buy[e.n];if(!b)return false;const age=(today-new Date(b+'T00:00'))/864e5;const later=e.days.some(d=>d>today);return age>=lifeOf(e.n)&&later});
+}
+function rSpesa(){
+  const all=needs(),due=dueItems().map(e=>e.n),cats=['Proteine','Frigo','Frutta e verdura','Dispensa'];
+  const isCk=e=>!!S.buy[e.n]&&!due.includes(e.n);
+  const done=all.filter(isCk).length;
+  const list=shopTab==='lista'?all:all.filter(e=>!isCk(e));
+  document.getElementById('v-spesa').innerHTML=`
+  <h1 style="font-size:28px">Lista della spesa</h1>
+  <p style="margin:4px 0 10px;color:var(--mut)">Calcolata dal piano della settimana · ${done} di ${all.length} presi</p>
+  ${due.length?`<div class="alert"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A35E" stroke-width="2" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Da ricomprare</b><span style="font-size:13px;opacity:.85">${due.map(esc).join(', ')} — li hai presi da qualche giorno e servono ancora questa settimana.</span></span></div>`:''}
+  <div class="seg"><button data-t="lista" class="${shopTab==='lista'?'on':''}">Tutto</button><button data-t="manca" class="${shopTab==='manca'?'on':''}">Da prendere</button></div>
+  ${cats.map(c=>{const it=list.filter(e=>e.c===c);if(!it.length)return'';return `<div class="grp">${c.toUpperCase()}</div>${it.map(e=>{const ck=isCk(e),dd=due.includes(e.n);return `<button class="item ${ck?'ck':''}" data-i="${esc(e.n)}"><span class="bx">${ck?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span><span class="nm">${esc(e.n)}${dd?' <span class="pill" style="background:var(--acc);color:#fff;font-size:11px;padding:2px 8px">ricompra</span>':''}</span><span class="q">${e.n===V?'~'+fmt(e):fmt(e)}${ck?'<br>preso il '+new Date(S.buy[e.n]+'T00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''}</span></button>`}).join('')}`}).join('')}
+  ${!list.length?'<p class="note">Hai già tutto per questa settimana.</p>':''}
+  <p class="note">Le quantità seguono le alternative scelte nei pasti: se cambi un pasto, la lista si aggiorna. I prodotti freschi tornano nella lista quando, dopo qualche giorno, ti servono ancora.</p>
+  <button class="cta ghost" id="rst">Svuota spunte</button>`;
+  const b=document.getElementById('v-spesa');
+  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{shopTab=x.dataset.t;rSpesa()});
+  b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const n=x.dataset.i,e=all.find(a=>a.n===n);if(isCk(e))delete S.buy[n];else S.buy[n]=key(today);save();rSpesa();badge()});
+  b.querySelector('#rst').onclick=()=>{S.buy={};save();rSpesa();badge()};
+}
+
+/* ---------- IMPOSTAZIONI ---------- */
+function rImp(){
+  document.getElementById('v-imp').innerHTML=`
+  <button class="back" id="bk2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Indietro</button>
+  <h1 style="font-size:28px;margin-top:6px">Impostazioni</h1>
+  <h2 style="font-size:18px;margin:20px 0 10px">Giorni di allenamento (sera)</h2>
+  <div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip ${S.train.includes(n)?'on':''}" data-g="${n}">${DN[n]}</button>`).join('')}</div>
+  <p class="note">Nei giorni di allenamento lo spuntino va fatto circa 60 minuti prima e la cena dopo l’allenamento. Nota: il piano del nutrizionista indica di usare lo schema senza allenamento il venerdì.</p>
+  <h2 style="font-size:18px;margin:24px 0 10px">Dati</h2>
+  <button class="cta ghost" id="clr">Azzera pasti, scelte e spesa</button>
+  <p class="note">Piano: linee guida alimentari del nutrizionista. I dati restano salvati solo in questo browser.</p>`;
+  const b=document.getElementById('v-imp');
+  b.querySelector('#bk2').onclick=()=>go('oggi');
+  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{const n=+x.dataset.g;S.train=S.train.includes(n)?S.train.filter(v=>v!==n):[...S.train,n];save();rImp()});
+  b.querySelector('#clr').onclick=()=>{S={train:S.train,pick:{},eaten:{},buy:{},water:{},coffee:{}};save();go('oggi')};
+}
+
+/* ---------- NAVIGAZIONE ---------- */
+function badge(){const n=dueItems().length,e=document.getElementById('badge');e.hidden=!n;e.textContent=n}
+function show(v){view=v;['oggi','settimana','pasto','spesa','imp'].forEach(x=>document.getElementById('v-'+x).hidden=x!==v);document.querySelectorAll('nav.tab button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function go(v){show(v);({oggi:rOggi,settimana:rSett,spesa:rSpesa,imp:rImp})[v]();badge();if(['oggi','settimana','spesa'].includes(v)&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)}
+document.querySelectorAll('nav.tab button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById('setBtn').onclick=()=>go('imp');
+const h=location.hash.slice(1);go(['settimana','spesa'].includes(h)?h:'oggi');
+}
+</script>
+</body>
+</html>
